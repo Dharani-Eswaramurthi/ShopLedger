@@ -1,16 +1,19 @@
 {
   "name": "shopledger",
   "version": "0.8.4",
-  "description": "Internal wholesale & retail billing, inventory, and khata ledger for Corner Shop",
+  "description": "Point-of-sale billing, inventory, Khata credit, and GST invoicing",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "author": "Rohit <rohit@shopledger.invalid>",
   "license": "ISC",
   "dependencies": {
     "body-parser": "^1.19.0",
     "express": "^4.17.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
