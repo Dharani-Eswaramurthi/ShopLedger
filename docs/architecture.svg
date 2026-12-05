@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order flow</title>
+  <desc id="desc">I am sure (verified): four Express routers and ten library modules were checked against local source. Green numbered arrows and the flow key describe order creation. Orange marks invoice.js and the relevant checkout tax.js module. The invoice currently bypasses tax.js. Only selected runtime paths are drawn; module cards list other callers and dependencies.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#64748b"/></marker>
+    <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#047857"/></marker>
+    <marker id="invoiceArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#c2410c"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b46;font-size:12px}
+      .title{font-size:25px;font-weight:bold}.sub{font-size:13px;fill:#475569}
+      .name{font-size:15px;font-weight:bold}.section{font-size:13px;font-weight:bold;letter-spacing:1px}
+      .card{fill:#fff;stroke:#b8c9dc;stroke-width:1.5}.ticket{fill:#fff3e7;stroke:#c2410c;stroke-width:2}
+      .edge{fill:none;stroke:#64748b;stroke-width:1.5;marker-end:url(#arrow)}
+      .flow{fill:none;stroke:#047857;stroke-width:2;marker-end:url(#flowArrow)}
+      .print{fill:none;stroke:#c2410c;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#invoiceArrow)}
+      .badge{fill:#047857}.num{fill:#fff;font-size:12px;font-weight:bold;text-anchor:middle}
+      .muted{fill:#475569}.orange{fill:#9a3412}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#f2f6fb"/>
+  <text x="24" y="35" class="title">ShopLedger | architecture and order flow</text>
+  <text x="24" y="58" class="sub">I am sure (verified): local source names and calls checked with ls / grep. Selected runtime paths shown.</text>
+
+  <!-- Browser, entry point, configuration -->
+  <rect x="24" y="85" width="270" height="103" rx="10" class="card"/>
+  <text x="38" y="108" class="name">public/ | browser UI</text>
+  <text x="38" y="129">index.html · css/style.css</text>
+  <text x="38" y="148">js/app.js · getSelectedCartItems()</text>
+  <text x="38" y="168">post() → POST /api/orders</text>
+  <rect x="334" y="85" width="500" height="103" rx="10" class="card"/>
+  <text x="348" y="108" class="name">server.js | Express entry point</text>
+  <text x="348" y="129">bodyParser.json() · express.static(public/) · /api routers</text>
+  <text x="348" y="148">GET /orders/:id/invoice → store.read() → orders.get()</text>
+  <text x="348" y="168">→ invoice.render() → printable HTML response</text>
+  <rect x="874" y="85" width="302" height="103" rx="10" class="card"/>
+  <text x="888" y="108" class="name">config.js</text>
+  <text x="888" y="129">port · shop · adminKey · inventory</text>
+  <text x="888" y="148">tax: defaultRate + hsnSlabs · coupons</text>
+  <text x="888" y="168">Used by server, routers and libraries</text>
+  <path d="M294 137 H334" class="flow"/>
+  <circle cx="313" cy="120" r="10" class="badge"/><text x="313" y="124" class="num">1</text>
+  <path d="M874 111 H834" class="edge"/>
+
+  <!-- Every actual router. Paths below are relative to /api. -->
+  <path d="M584 188 V211 H159 V239 M584 211 H1041 V239 M453 211 V239 M747 211 V239" class="edge"/>
+  <path d="M453 211 V239" class="flow"/>
+  <circle cx="470" cy="222" r="10" class="badge"/><text x="470" y="226" class="num">2</text>
+  <text x="24" y="226" class="section">ROUTES / mounted under /api</text>
+  <rect x="24" y="239" width="270" height="105" rx="9" class="card"/>
+  <text x="38" y="261" class="name">routes/products.js</text>
+  <text x="38" y="282">GET /products · GET /coupons</text>
+  <text x="38" y="303" class="muted">Calls: store · inventory · tax</text>
+  <text x="38" y="323" class="muted">coupons.listActive()</text>
+  <rect x="318" y="239" width="270" height="105" rx="9" class="card"/>
+  <text x="332" y="261" class="name">routes/orders.js</text>
+  <text x="332" y="282">GET /orders · GET /orders/:id</text>
+  <text x="332" y="303">POST /orders · /orders/:id/cancel</text>
+  <text x="332" y="323" class="muted">Orchestrates numbered flow below</text>
+  <rect x="612" y="239" width="270" height="105" rx="9" class="card"/>
+  <text x="626" y="261" class="name">routes/customers.js</text>
+  <text x="626" y="282">GET /customers</text>
+  <text x="626" y="303">POST /customers/:id/settle</text>
+  <text x="626" y="323" class="muted">Calls: store · ledger</text>
+  <rect x="906" y="239" width="270" height="105" rx="9" class="card"/>
+  <text x="920" y="261" class="name">routes/reports.js</text>
+  <text x="920" y="282">GET /reports/dashboard</text>
+  <text x="920" y="300">GET /reports/gst-reconciliation</text>
+  <text x="920" y="318">POST /pricing/preview · GET /admin/export</text>
+  <text x="920" y="335" class="muted">Calls: store · reports · pricing · coupons</text>
+
+  <!-- Ten libraries; names and functions are present in local source. -->
+  <text x="24" y="377" class="section">LIB / business logic and persistence</text>
+  <path d="M453 344 V359 H131 V397 M453 359 H365 V397 M453 359 H599 V397" class="flow"/>
+  <text x="663" y="371" class="muted">Numbered order calls are keyed below; they return to the router.</text>
+
+  <rect x="24" y="397" width="214" height="89" rx="9" class="card"/>
+  <text x="36" y="418" class="name">lib/inventory.js</text>
+  <text x="36" y="438">find() · check() · reserve()</text>
+  <text x="36" y="458">release() · getSellableStock()</text>
+  <text x="36" y="476" class="muted">summarize() · uses config</text>
+  <rect x="258" y="397" width="214" height="89" rx="9" class="card"/>
+  <text x="270" y="418" class="name">lib/coupons.js</text>
+  <text x="270" y="438">normalizeCode() · validate()</text>
+  <text x="270" y="458">calculateDiscount() · getCoupon()</text>
+  <text x="270" y="476" class="muted">listActive() · uses config</text>
+  <rect x="492" y="397" width="214" height="89" rx="9" class="card"/>
+  <text x="504" y="418" class="name">lib/pricing.js</text>
+  <text x="504" y="438">subtotal() · discount()</text>
+  <text x="504" y="458">computeTotals() · round2()</text>
+  <text x="504" y="476" class="muted">Uses coupons + tax</text>
+  <rect x="726" y="397" width="214" height="89" rx="9" class="ticket"/>
+  <text x="738" y="418" class="name">lib/tax.js</text>
+  <text x="738" y="438">getRateForItem() · round2()</text>
+  <text x="738" y="458">getSlabPercent() · splitCgstSgst()</text>
+  <text x="738" y="476" class="orange">HSN slabs · uses config</text>
+  <rect x="960" y="397" width="216" height="89" rx="9" class="ticket"/>
+  <text x="972" y="418" class="name">lib/invoice.js</text>
+  <text x="972" y="438">render() · computeInvoiceFigures()</text>
+  <text x="972" y="458" class="orange">Uses config; bypasses tax.js</text>
+  <text x="972" y="476" class="orange">Recalculates GST and coupons</text>
+  <path d="M706 446 H726" class="flow"/>
+  <path d="M821 188 V199 H1187 V442 H1176" class="print"/>
+  <text x="1067" y="216" class="orange">Print path</text>
+
+  <rect x="24" y="512" width="214" height="89" rx="9" class="card"/>
+  <text x="36" y="533" class="name">lib/orders.js</text>
+  <text x="36" y="553">add() · get() · cancel() · list()</text>
+  <text x="36" y="573" class="muted">Uses dates · inventory · ledger</text>
+  <text x="36" y="591" class="muted">Mutates db.orders + nextOrderId</text>
+  <rect x="258" y="512" width="214" height="89" rx="9" class="card"/>
+  <text x="270" y="533" class="name">lib/ledger.js</text>
+  <text x="270" y="551">findCustomer() · listCustomers()</text>
+  <text x="270" y="567">chargeOrderToKhata()</text>
+  <text x="270" y="582">reverseOrderDebit()</text>
+  <text x="270" y="597">recordSettlement()</text>
+  <rect x="492" y="512" width="214" height="89" rx="9" class="card"/>
+  <text x="504" y="533" class="name">lib/dates.js</text>
+  <text x="504" y="553">today() · normalizeDateKey()</text>
+  <text x="504" y="573">getFiscalYear()</text>
+  <text x="504" y="591" class="muted">Used by orders + ledger</text>
+  <rect x="726" y="512" width="214" height="89" rx="9" class="card"/>
+  <text x="738" y="533" class="name">lib/reports.js</text>
+  <text x="738" y="553">getDashboardSummary()</text>
+  <text x="738" y="573">getGstReconciliation()</text>
+  <text x="738" y="591" class="muted">Uses inventory · ledger · invoice</text>
+  <rect x="960" y="512" width="216" height="89" rx="9" class="card"/>
+  <text x="972" y="533" class="name">lib/store.js</text>
+  <text x="972" y="553">read() · write() · appendAudit()</text>
+  <text x="972" y="573">ensureStructure() [internal]</text>
+  <text x="972" y="591" class="muted">Synchronous JSON file I/O</text>
+  <path d="M833 512 V499 H1068 V486" class="print"/>
+  <path d="M1068 601 V625" class="flow"/>
+  <circle cx="1085" cy="613" r="10" class="badge"/><text x="1085" y="617" class="num">8</text>
+
+  <!-- The sequence key avoids pretending that libraries call each other in order. -->
+  <rect x="24" y="625" width="912" height="112" rx="9" fill="#e7f4ee" stroke="#9acbb7"/>
+  <text x="38" y="647" class="section">ORDER SEQUENCE / routes/orders.js orchestrates steps 3–8</text>
+  <text x="38" y="668">1 Browser post() → server.js     2 /api mount → router.post('/orders', anonymous handler)</text>
+  <text x="38" y="687">3 store.read()     4 inventory.find()/check()     5 coupons.validate() + pricing.computeTotals() → tax</text>
+  <text x="38" y="706">6 ledger.chargeOrderToKhata() [Khata only]     7 inventory.reserve() + orders.add() → dates.today()</text>
+  <text x="38" y="725">8 store.appendAudit() + store.write() → db.json     9 HTTP 201 + saved order → browser</text>
+  <rect x="960" y="625" width="216" height="112" rx="9" fill="#e7edf8" stroke="#7893bc" stroke-width="1.5"/>
+  <text x="972" y="648" class="name">data/db.json</text>
+  <text x="972" y="669">products · orders · customers</text>
+  <text x="972" y="689">settlements · auditLog</text>
+  <text x="972" y="709">nextOrderId · nextSettlementId</text>
+  <text x="972" y="727" class="muted">Whole-file rewrite on save</text>
+
+  <rect x="24" y="756" width="16" height="16" rx="3" class="ticket"/>
+  <text x="48" y="769">Ticket: invoice.js + relevant tax.js</text>
+  <path d="M296 764 H328" class="flow"/><text x="337" y="769">Order flow</text>
+  <path d="M435 764 H467" class="print"/><text x="476" y="769">Print / reconciliation calls</text>
+  <text x="690" y="769" class="muted">I suspect (inferred): intended policies need team confirmation.</text>
+</svg>
