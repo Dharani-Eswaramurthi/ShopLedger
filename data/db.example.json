@@ -1,0 +1,22 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "sku": "DEMO-RICE",
+      "name": "Demo Rice",
+      "category": "Grains",
+      "unit": "kg",
+      "hsn": "1006",
+      "price": 60,
+      "stock": 50,
+      "reserved": 0,
+      "reorderLevel": 10
+    }
+  ],
+  "orders": [],
+  "customers": [],
+  "settlements": [],
+  "auditLog": [],
+  "nextOrderId": 1001,
+  "nextSettlementId": 501
+}
