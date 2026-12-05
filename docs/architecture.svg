@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
   <title id="title">ShopLedger architecture and order flow</title>
-  <desc id="desc">I am sure (verified): four Express routers and ten library modules were checked against local source. Green numbered arrows and the flow key describe order creation. Orange marks invoice.js and the relevant checkout tax.js module. The invoice currently bypasses tax.js. Only selected runtime paths are drawn; module cards list other callers and dependencies.</desc>
+  <desc id="desc">The numbered green paths describe order creation. Dashed orange paths show printable invoice and reconciliation calls. Checkout and invoices share pricing, which uses the tax and coupon modules.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#64748b"/></marker>
     <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#047857"/></marker>
@@ -19,7 +19,7 @@
   </defs>
   <rect width="1200" height="800" fill="#f2f6fb"/>
   <text x="24" y="35" class="title">ShopLedger | architecture and order flow</text>
-  <text x="24" y="58" class="sub">I am sure (verified): local source names and calls checked with ls / grep. Selected runtime paths shown.</text>
+  <text x="24" y="58" class="sub">Express routes, shared pricing, and JSON storage</text>
 
   <!-- Browser, entry point, configuration -->
   <rect x="24" y="85" width="270" height="103" rx="10" class="card"/>
@@ -96,8 +96,9 @@
   <rect x="960" y="397" width="216" height="89" rx="9" class="ticket"/>
   <text x="972" y="418" class="name">lib/invoice.js</text>
   <text x="972" y="438">render() · computeInvoiceFigures()</text>
-  <text x="972" y="458" class="orange">Uses config; bypasses tax.js</text>
-  <text x="972" y="476" class="orange">Recalculates GST and coupons</text>
+  <text x="972" y="458" class="orange">Uses pricing.computeTotals()</text>
+  <text x="972" y="476" class="orange">Uses config for shop details</text>
+  <path d="M1068 397 V385 H640 V397" class="print"/>
   <path d="M706 446 H726" class="flow"/>
   <path d="M821 188 V199 H1187 V442 H1176" class="print"/>
   <text x="1067" y="216" class="orange">Print path</text>
@@ -147,8 +148,7 @@
   <text x="972" y="727" class="muted">Whole-file rewrite on save</text>
 
   <rect x="24" y="756" width="16" height="16" rx="3" class="ticket"/>
-  <text x="48" y="769">Ticket: invoice.js + relevant tax.js</text>
+  <text x="48" y="769">Invoice and GST modules</text>
   <path d="M296 764 H328" class="flow"/><text x="337" y="769">Order flow</text>
   <path d="M435 764 H467" class="print"/><text x="476" y="769">Print / reconciliation calls</text>
-  <text x="690" y="769" class="muted">I suspect (inferred): intended policies need team confirmation.</text>
 </svg>
